@@ -1,43 +1,6 @@
-# react-native-audio-api Signal Path Tests
+# react-native-audio-api bug reproductions
 
-Test app for verifying different audio routing configurations in react-native-audio-api.
-
-## Overview
-
-This app tests three different signal path scenarios using a synthesised kick drum sample. Each test verifies that audio nodes connect and process correctly in various configurations.
-
-## Test Scenarios
-
-### Test 1: Direct Output
-```
-sample → output
-```
-Basic playback with no processing. Verifies that audio buffer sources can play directly to the destination.
-
-### Test 2: Wet/Dry Mix with Filter
-```
-sample → wet gain → highpass filter → output
-       ↘ dry gain ──────────────────↗
-```
-Parallel signal paths with adjustable wet/dry mix. The wet signal passes through a 600Hz highpass filter, whilst the dry signal remains unprocessed. A slider controls the balance between the two paths.
-
-**Purpose**: Tests parallel routing and mixing of processed/unprocessed signals.
-
-### Test 3: Toggleable Muted Wet Path
-```
-sample → wet gain (0%) → highpass filter ─(toggle)─→ output
-       ↘ dry gain (100%) ──────────────────────────↗
-```
-Similar to Test 2, but the wet path is always muted (0% gain) and can be connected or disconnected via a toggle. The dry path always plays at full volume.
-
-**Purpose**: Tests whether a connected but muted signal path affects behaviour differently than a disconnected path.
-
-## Audio Sample
-
-The app generates a 500ms kick drum sound programmatically using:
-- Exponential pitch decay (150Hz → 50Hz)
-- Exponential amplitude envelope
-- Stereo output
+Minimal reproduction cases for bugs in [react-native-audio-api](https://github.com/software-mansion/react-native-audio-api).
 
 ## Setup
 
@@ -46,23 +9,38 @@ npm install
 npm run ios    # or npm run android
 ```
 
-## Requirements
+## Reproductions
+
+### 1. Signal path test
+
+[Issue #933](https://github.com/software-mansion/react-native-audio-api/issues/933)
+
+Tests parallel audio routing (wet/dry signal splitting). Demonstrates that splitting a signal to two destinations produces silence.
+
+```
+sample → wet gain → highpass filter → output
+       ↘ dry gain ──────────────────↗
+```
+
+### 2. BiquadFilterNode.getFrequencyResponse crash
+
+Calling `BiquadFilterNode.getFrequencyResponse()` during a React re-render causes an intermittent Hermes fatal error (SIGABRT on the JS thread). The crash occurs ~75% of the time on re-render.
+
+**Steps to reproduce:**
+1. Open the "BiquadFilterNode.getFrequencyResponse crash" repro
+2. Press "Toggle state" to trigger a re-render
+3. The app crashes
+
+**Crash signature:**
+```
+Thread: com.facebook.react.runtime.JavaScript
+Signal: SIGABRT
+hermes::hermes_fatal -> llvh::report_fatal_error
+```
+
+## Environment
 
 - React Native 0.81.5
 - Expo SDK 54
 - react-native-audio-api 0.11.2
-
-## Usage
-
-1. Launch the app
-2. Wait for the audio sample to generate
-3. Tap any test button to hear the configured signal path
-4. For Test 2, adjust the slider to change the wet/dry balance
-5. For Test 3, toggle the wet path connection on/off
-
-## Technical Notes
-
-- Uses `context.createBufferSource()` for creating audio sources
-- Uses `context.createGain()` and `context.createBiquadFilter()` for processing
-- All nodes are created fresh for each playback
-- AudioContext is created once and reused
+- iOS Simulator (iPad A16, iOS 18.5)
