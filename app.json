@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "delaytest",
-    "slug": "delaytest",
+    "name": "RN Audio API Repros",
+    "slug": "repros",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,7 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.tamlyn.delaytest"
+      "bundleIdentifier": "org.tamlyn.repros"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +23,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.tamlyn.delaytest"
+      "package": "org.tamlyn.repros"
     },
     "web": {
       "favicon": "./assets/favicon.png"
